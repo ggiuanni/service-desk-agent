@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+traces/
+.DS_Store
+var/
+CLAUDE.local.md
+.claude/settings.local.json
+.pytest_cache/

@@ -1,0 +1,16 @@
+[
+  {"id": "E001", "name": "Mara Ellison", "team": "Platform", "role": "Platform Engineer", "manager_id": "E010"},
+  {"id": "E002", "name": "Tomas Brandt", "team": "Sales", "role": "Account Executive", "manager_id": "E011"},
+  {"id": "E003", "name": "Lena Okafor", "team": "Finance", "role": "Financial Analyst", "manager_id": "E012"},
+  {"id": "E004", "name": "Ravi Menon", "team": "Product", "role": "Product Manager", "manager_id": "E013"},
+  {"id": "E005", "name": "Sofia Lindqvist", "team": "Support", "role": "Support Specialist", "manager_id": "E014"},
+  {"id": "E006", "name": "Jonas Weber", "team": "Platform", "role": "SRE", "manager_id": "E010"},
+  {"id": "E007", "name": "Aiko Tanaka", "team": "Design", "role": "Product Designer", "manager_id": "E013"},
+  {"id": "E008", "name": "Daniel Ruiz", "team": "Sales", "role": "Sales Engineer", "manager_id": "E011"},
+  {"id": "E009", "name": "Priya Nair", "team": "Finance", "role": "Controller", "manager_id": "E012"},
+  {"id": "E010", "name": "Hugo Martens", "team": "Platform", "role": "Engineering Manager", "manager_id": null},
+  {"id": "E011", "name": "Clara Dubois", "team": "Sales", "role": "Head of Sales", "manager_id": null},
+  {"id": "E012", "name": "Oskar Nilsen", "team": "Finance", "role": "Head of Finance", "manager_id": null},
+  {"id": "E013", "name": "Grace Kimura", "team": "Product", "role": "Head of Product", "manager_id": null},
+  {"id": "E014", "name": "Felix Abara", "team": "Support", "role": "Support Lead", "manager_id": null}
+]

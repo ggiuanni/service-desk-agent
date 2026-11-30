@@ -1,0 +1,14 @@
+[
+  {"id": "T-1001", "requester_id": "E002", "category": "network", "priority": "medium", "status": "open", "title": "VPN error VPN-219 since this morning", "created": "2026-11-23"},
+  {"id": "T-1002", "requester_id": "E003", "category": "software", "priority": "low", "status": "in_progress", "title": "Request to install a statistics package not in catalog", "created": "2026-11-20"},
+  {"id": "T-1003", "requester_id": "E004", "category": "hardware", "priority": "low", "status": "open", "title": "Second monitor for home office", "created": "2026-11-24"},
+  {"id": "T-1004", "requester_id": "E005", "category": "account", "priority": "medium", "status": "resolved", "title": "Account locked after failed logins", "created": "2026-11-18"},
+  {"id": "T-1005", "requester_id": "E001", "category": "access", "priority": "medium", "status": "waiting_approval", "title": "Temporary access to production database for incident", "created": "2026-11-25"},
+  {"id": "T-1006", "requester_id": "E007", "category": "software", "priority": "low", "status": "resolved", "title": "Install design tool from Self Service", "created": "2026-11-10"},
+  {"id": "T-1007", "requester_id": "E008", "category": "security", "priority": "high", "status": "in_progress", "title": "Clicked a suspicious link in an email", "created": "2026-11-26"},
+  {"id": "T-1008", "requester_id": "E002", "category": "hardware", "priority": "low", "status": "open", "title": "Headset not working", "created": "2026-11-27"},
+  {"id": "T-1009", "requester_id": "E009", "category": "access", "priority": "low", "status": "open", "title": "Access to the budgeting tool for new quarter", "created": "2026-11-27"},
+  {"id": "T-1010", "requester_id": "E006", "category": "network", "priority": "high", "status": "resolved", "title": "Whole Platform team cannot reach internal wiki", "created": "2026-11-12"},
+  {"id": "T-1011", "requester_id": "E004", "category": "other", "priority": "low", "status": "open", "title": "Question about laptop replacement cycle", "created": "2026-11-28"},
+  {"id": "T-1012", "requester_id": "E003", "category": "account", "priority": "medium", "status": "open", "title": "MFA device changed, cannot log in", "created": "2026-11-28"}
+]
