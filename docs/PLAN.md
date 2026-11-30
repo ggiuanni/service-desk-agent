@@ -10,7 +10,7 @@ A task is done only when its acceptance criteria hold and `uv run pytest -q` pas
 - [x] Agent with 6 tools, sensitive actions routed to approval
 - [x] Unit tests for tools and authorization
 - [x] First manual run with Ollama: password reset request ends in an approval request, not a reset
-- [ ] Public GitHub repo, first commit pushed
+- [x] Public GitHub repo, first commit pushed
 
 ## B2 · Production signals
 - [ ] **Tracing**: every run writes a JSONL trace to `traces/` (model calls, tool calls with args and
