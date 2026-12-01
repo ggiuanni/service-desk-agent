@@ -136,7 +136,7 @@ flowchart LR
     tests["tests/test_tools.py<br/>unit tests, no LLM"] --> tools["tools.py"]
     dataset[("evals/dataset.jsonl<br/>21 cases")] -.-> runner["evals/run.py<br/>(planned, B2)"]
     runner -.-> agent["agent"]
-    agent -.-> traces[("traces/*.jsonl<br/>(planned, B2)")]
+    agent --> traces[("traces/*.jsonl<br/>tracing.py")]
     traces -.-> cost["cost per run<br/>evals/pricing.json (planned, B2)"]
     runner -.-> results[("evals/results/<model>-<date>.json<br/>(planned, B2)")]
 ```
@@ -144,8 +144,11 @@ flowchart LR
 - **Already in place:** unit tests for the tools and authorization (`uv run pytest -q`), and the
   eval dataset. Each case has input, requester, expected tools, whether approval is required, and
   strings the answer must contain.
-- **Planned (B2, see `docs/PLAN.md`):** JSONL tracing per run, an eval runner with scoring, and
-  cost per run for the local model vs an API model. Dashed lines above are planned components.
+- **Tracing:** `tracing.py` is a LangChain callback handler. Each `agent.invoke` writes one
+  `traces/<utc>-<user>-<run_id>.jsonl` with `run_start`, `model_call` (latency, tokens, tool calls
+  requested), `tool_call` (args, result, latency) and `run_end` (totals). Read one with
+  `uv run python -m service_desk_agent.tracing traces/<file>.jsonl`.
+- **Planned (B2, see `docs/PLAN.md`):** an eval runner with scoring, and cost per run for the local model vs an API model. Dashed lines above are planned components.
 
 ## Design choices
 

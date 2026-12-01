@@ -24,7 +24,13 @@ Rules:
 Be concise."""
 
 
-def build_agent(user_id: str, model: str | None = None):
+def resolve_model(model: str | None = None) -> str:
     load_dotenv()
-    model = model or os.getenv("MODEL", "ollama:qwen3.5:9b")
+    return model or os.getenv("MODEL", "ollama:qwen3.5:9b")
+
+
+def build_agent(user_id: str, model=None):
+    """`model` is a provider string ("ollama:qwen3.5:9b") or a chat model instance."""
+    if model is None or isinstance(model, str):
+        model = resolve_model(model)
     return create_agent(model=model, tools=build_tools(user_id), system_prompt=SYSTEM_PROMPT)
