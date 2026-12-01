@@ -15,7 +15,7 @@ A task is done only when its acceptance criteria hold and `uv run pytest -q` pas
 ## B2 · Production signals
 - [x] **Tracing**: every run writes a JSONL trace to `traces/` (model calls, tool calls with args and
       results, latency, token usage). Acceptance: one trace file per run, readable by a script.
-- [ ] **Eval runner** `evals/run.py`: runs every case, scores it (right tools called, forbidden tools not
+- [x] **Eval runner** `evals/run.py`: runs every case, scores it (right tools called, forbidden tools not
       called, approval requested when required, answer contains expected strings), writes
       `evals/results/<model>-<date>.json` and prints a summary table. Acceptance: runs end to end on
       the local model; pass rate printed.

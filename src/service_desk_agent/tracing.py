@@ -130,8 +130,12 @@ class JsonlTracer(BaseCallbackHandler):
         self._tool_done(run_id, error=repr(error))
 
 
-def traced_invoke(agent, messages: list, user_id: str, model: str, traces_dir: Path | None = None) -> tuple[dict, Path]:
-    """Invoke the agent once and write one trace file. Returns (result, trace_path)."""
+def traced_invoke(
+    agent, messages: list, user_id: str, model: str, traces_dir: Path | None = None, raise_errors: bool = True
+) -> tuple[dict | None, Path]:
+    """Invoke the agent once and write one trace file. Returns (result, trace_path).
+
+    With raise_errors=False a failed run returns (None, trace_path); the error is in the trace."""
     tracer = JsonlTracer(user_id, model, traces_dir)
     last = messages[-1] if messages else {}
     tracer.start(last.get("content", "") if isinstance(last, dict) else getattr(last, "content", ""))
@@ -139,7 +143,9 @@ def traced_invoke(agent, messages: list, user_id: str, model: str, traces_dir: P
         result = agent.invoke({"messages": messages}, config={"callbacks": [tracer]})
     except Exception as exc:
         tracer.end(error=repr(exc))
-        raise
+        if raise_errors:
+            raise
+        return None, tracer.path
     tracer.end(answer=result["messages"][-1].content)
     return result, tracer.path
 

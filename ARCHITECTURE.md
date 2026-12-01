@@ -134,11 +134,11 @@ Ticket reads merge `data/tickets.json` with `var/created_tickets.json`. Deleting
 ```mermaid
 flowchart LR
     tests["tests/test_tools.py<br/>unit tests, no LLM"] --> tools["tools.py"]
-    dataset[("evals/dataset.jsonl<br/>21 cases")] -.-> runner["evals/run.py<br/>(planned, B2)"]
-    runner -.-> agent["agent"]
+    dataset[("evals/dataset.jsonl<br/>21 cases")] --> runner["evals/run.py"]
+    runner --> agent["agent"]
     agent --> traces[("traces/*.jsonl<br/>tracing.py")]
     traces -.-> cost["cost per run<br/>evals/pricing.json (planned, B2)"]
-    runner -.-> results[("evals/results/<model>-<date>.json<br/>(planned, B2)")]
+    runner --> results[("evals/results/<model>-<date>.json")]
 ```
 
 - **Already in place:** unit tests for the tools and authorization (`uv run pytest -q`), and the
@@ -148,7 +148,10 @@ flowchart LR
   `traces/<utc>-<user>-<run_id>.jsonl` with `run_start`, `model_call` (latency, tokens, tool calls
   requested), `tool_call` (args, result, latency) and `run_end` (totals). Read one with
   `uv run python -m service_desk_agent.tracing traces/<file>.jsonl`.
-- **Planned (B2, see `docs/PLAN.md`):** an eval runner with scoring, and cost per run for the local model vs an API model. Dashed lines above are planned components.
+- **Eval runner:** `evals/run.py` runs each case on a fresh agent with an empty `var/`, scores it
+  from the run's trace (expected tools, forbidden tools, approval requested, ticket fields, answer
+  strings, no error) and writes `evals/results/<model>-<date>.json` plus a summary table.
+- **Planned (B2, see `docs/PLAN.md`):** cost per run for the local model vs an API model. Dashed lines above are planned components.
 
 ## Design choices
 
