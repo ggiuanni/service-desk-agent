@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 
 from dotenv import load_dotenv
@@ -32,6 +33,32 @@ Be concise."""
 def resolve_model(model: str | None = None) -> str:
     load_dotenv()
     return model or os.getenv("MODEL", "ollama:qwen3.5:9b")
+
+
+# What each provider prefix needs at runtime: (LangChain integration module, pip package, API key env var).
+# The agent only depends on LangChain's chat model interface; this table just lets us fail fast with a
+# clear message before an eval run, instead of on the first case.
+PROVIDERS = {
+    "ollama": ("langchain_ollama", "langchain-ollama", None),
+    "anthropic": ("langchain_anthropic", "langchain-anthropic", "ANTHROPIC_API_KEY"),
+}
+
+
+def model_problems(model: str) -> list[str]:
+    """Return what is missing to run `model` (empty list = ready). Never prints secret values."""
+    load_dotenv()
+    provider, sep, name = model.partition(":")
+    if not sep or not name:
+        return [f"model '{model}' must look like '<provider>:<model>', e.g. ollama:qwen3.5:9b"]
+    if provider not in PROVIDERS:
+        return [f"unknown provider '{provider}'; known: {', '.join(sorted(PROVIDERS))}"]
+    module, package, key_var = PROVIDERS[provider]
+    problems = []
+    if importlib.util.find_spec(module) is None:
+        problems.append(f"package '{package}' is not installed (uv add {package})")
+    if key_var and not os.getenv(key_var):
+        problems.append(f"{key_var} is not set (put it in .env, never in code)")
+    return problems
 
 
 def build_agent(user_id: str, model=None):

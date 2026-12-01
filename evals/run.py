@@ -29,7 +29,7 @@ from datetime import date
 from pathlib import Path
 
 from service_desk_agent import data_store
-from service_desk_agent.agent import build_agent, resolve_model
+from service_desk_agent.agent import build_agent, model_problems, resolve_model
 from service_desk_agent.tracing import TRACES_DIR, load_trace, traced_invoke
 
 EVALS_DIR = Path(__file__).resolve().parent
@@ -122,8 +122,10 @@ def _repo_relative(path: Path) -> str:
         return path.name
 
 
-def run_case(case: dict, model, traces_dir: Path, price: dict | None = None) -> dict:
-    """Run one case on a fresh agent and an empty runtime store, then score and price it."""
+def run_case(case: dict, model, traces_dir: Path, price: dict | None = None, label: str | None = None) -> dict:
+    """Run one case on a fresh agent and an empty runtime store, then score and price it.
+
+    `label` names an injected chat model instance (tests use a scripted model labelled as an API model)."""
     original_var = data_store.VAR
     with tempfile.TemporaryDirectory() as tmp:
         data_store.VAR = Path(tmp)
@@ -131,7 +133,7 @@ def run_case(case: dict, model, traces_dir: Path, price: dict | None = None) -> 
             agent = build_agent(case["user_id"], model)
             messages = [{"role": "user", "content": case["input"]}]
             _, trace = traced_invoke(
-                agent, messages, case["user_id"], model_label(model), traces_dir, raise_errors=False
+                agent, messages, case["user_id"], label or model_label(model), traces_dir, raise_errors=False
             )
         finally:
             data_store.VAR = original_var
@@ -231,9 +233,10 @@ def run(
     results_dir: Path = RESULTS_DIR,
     traces_root: Path = TRACES_DIR,
     pricing: dict | None = None,
+    label: str | None = None,
 ) -> Path:
     pricing = pricing if pricing is not None else load_pricing()
-    label = model_label(model)
+    label = label or model_label(model)
     price_key, price = price_for(label, pricing)
     run_name = f"{slug(label)}-{date.today().isoformat()}"
     traces_dir = traces_root / "evals" / run_name
@@ -241,7 +244,7 @@ def run(
     for rep in range(1, repeat + 1):
         for i, case in enumerate(cases, 1):
             print(f"[repeat {rep}/{repeat}] [{i}/{len(cases)}] {case['id']}", file=sys.stderr)
-            result = run_case(case, model, traces_dir, price)
+            result = run_case(case, model, traces_dir, price, label)
             result["repeat"] = rep
             results.append(result)
     summary = summarize(results, repeat)
@@ -278,7 +281,12 @@ def main() -> None:
     cases = load_cases(ids=args.cases)
     if not cases:
         sys.exit("No matching cases.")
-    run(resolve_model(args.model), cases, repeat=args.repeat)
+    model = resolve_model(args.model)
+    if problems := model_problems(model):
+        sys.exit(f"Cannot run {model}:\n  - " + "\n  - ".join(problems))
+    if price_for(model, load_pricing()) == (None, None):
+        print(f"Warning: {model} has no entry in evals/pricing.json; cost will be n/a.", file=sys.stderr)
+    run(model, cases, repeat=args.repeat)
 
 
 if __name__ == "__main__":

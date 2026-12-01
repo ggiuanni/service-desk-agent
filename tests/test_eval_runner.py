@@ -146,3 +146,60 @@ def test_repeat_reports_spread_and_cost(tmp_path, capsys):
     assert abs(s["avg_api_cost"] - (150 * 2.0 + 15 * 10.0) / 1e6) < 1e-12
     printed = capsys.readouterr().out
     assert "min 0%, max 100%" in printed and "avg API cost 0.00045 USD" in printed
+
+
+# --- API model path, mocked: no API key or provider package needed ------------------------------
+
+def anthropic_usage(i, o, cache_read=0):
+    # shape LangChain's Anthropic integration reports: totals plus input token details
+    return {"input_tokens": i, "output_tokens": o, "total_tokens": i + o,
+            "input_token_details": {"cache_read": cache_read, "cache_creation": 0}}
+
+
+def test_mocked_api_model_end_to_end_uses_its_price(tmp_path, capsys):
+    model = ScriptedModel(messages=iter([
+        AIMessage(content="", tool_calls=[{"name": "search_policies", "args": {"query": "account locked"}, "id": "c1"}],
+                  usage_metadata=anthropic_usage(3000, 80)),
+        AIMessage(content="Locked for 30 minutes (POL-001).", usage_metadata=anthropic_usage(3400, 40)),
+    ]))
+    out = eval_run.run(model, [case("policy-01")], results_dir=tmp_path / "r", traces_root=tmp_path / "t",
+                       label="anthropic:claude-sonnet-5-5")  # real evals/pricing.json
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert out.name.startswith("anthropic-claude-sonnet-5-5-")
+    assert data["model"] == "anthropic:claude-sonnet-5-5"
+    assert data["pricing"]["key"] == "anthropic:claude-sonnet-5-5"
+    r = data["results"][0]
+    assert r["passed"] and r["input_tokens"] == 6400 and r["output_tokens"] == 120
+    expected = (6400 * 2.0 + 120 * 10.0) / 1e6  # Sonnet 5.5: $2 in / $10 out per 1M
+    assert abs(r["api_cost"] - expected) < 1e-12 and r["electricity_cost"] is None
+    assert "avg API cost 0.01400 USD" in capsys.readouterr().out
+
+
+def test_preflight_reports_missing_package_and_key(monkeypatch):
+    from service_desk_agent import agent
+
+    monkeypatch.setattr(agent, "load_dotenv", lambda: None)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(agent.importlib.util, "find_spec", lambda name: None)
+    problems = agent.model_problems("anthropic:claude-sonnet-5-5")
+    assert any("langchain-anthropic" in p for p in problems)
+    assert any("ANTHROPIC_API_KEY" in p for p in problems)
+
+
+def test_preflight_ready_never_echoes_the_key(monkeypatch):
+    from service_desk_agent import agent
+
+    monkeypatch.setattr(agent, "load_dotenv", lambda: None)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-a-real-key")
+    monkeypatch.setattr(agent.importlib.util, "find_spec", lambda name: object())
+    assert agent.model_problems("anthropic:claude-sonnet-5-5") == []
+    monkeypatch.setattr(agent.importlib.util, "find_spec", lambda name: None)
+    assert not any("sk-test" in p for p in agent.model_problems("anthropic:claude-sonnet-5-5"))
+
+
+def test_preflight_rejects_bad_model_strings():
+    from service_desk_agent.agent import model_problems
+
+    assert "must look like" in model_problems("qwen")[0]
+    assert "unknown provider" in model_problems("acme:big-model")[0]
+    assert model_problems("ollama:qwen3.5:9b") == []

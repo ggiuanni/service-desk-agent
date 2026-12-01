@@ -21,7 +21,13 @@ A task is done only when its acceptance criteria hold and `uv run pytest -q` pas
       the local model; pass rate printed.
 - [x] **Cost per run**: tokens from traces x price table in `evals/pricing.json`; local model at 0 cost
       plus electricity note. Acceptance: summary shows avg tokens and cost per run for each model.
+- [x] **API model path, tested with a mocked model**: provider preflight (`model_problems`) fails fast
+      on a missing package or API key; the runner accepts an injected model with a label, and a
+      test runs a scripted model labelled `anthropic:claude-sonnet-5-5` end to end with real prices.
 - [ ] Run evals on the local model and on one API model; record results in README.
+      **Blocked: no API key yet.** When one is available: `uv add langchain-anthropic`, put
+      `ANTHROPIC_API_KEY` in `.env`, then `uv run python evals/run.py --model anthropic:<model> --repeat 3`.
+      Mocked runs are never recorded as results.
 
 ## B3 · Story
 - [ ] Architecture diagram (Mermaid) in README

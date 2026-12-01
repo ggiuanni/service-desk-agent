@@ -157,6 +157,11 @@ flowchart LR
   (per-1M-token prices, wildcard keys such as `ollama:*`). Local models cost 0 in API fees plus an
   electricity estimate (assumed watts x latency x price per kWh). `--repeat N` runs every case N
   times and reports mean and min/max pass rate, because single runs are noisy.
+- **Model decoupling:** the agent, tracer and runner depend only on LangChain's chat model
+  interface; the provider comes from the model string (`ollama:...`, `anthropic:...`).
+  `agent.model_problems()` checks the provider package and API key before an eval run. Tests inject
+  scripted models (with a `label` to price them as an API model), so the API path is covered
+  without a key; mocked runs are never published as results.
 
 ## Design choices
 
