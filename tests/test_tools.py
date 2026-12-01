@@ -20,6 +20,18 @@ def test_policy_search_finds_lockout_rule():
     assert "30 minutes" in out
 
 
+def test_policy_search_folds_plurals_and_synonyms():
+    top = data_store.search_policies("minimum password length")[0]["text"]
+    assert "14 characters" in top
+    hits = " ".join(h["text"] for h in data_store.search_policies("tool not in Self Service"))
+    assert "5 business days" in hits
+
+
+def test_policy_table_is_one_chunk():
+    hits = [h["text"] for h in data_store.search_policies("ticket priority")]
+    assert any(all(p in t for p in ("| high", "| medium", "| low")) for t in hits)
+
+
 def test_cannot_read_colleague_ticket():
     out = tools_for("E005")["get_ticket"].invoke({"ticket_id": "T-1002"})
     assert out.startswith("ACCESS_DENIED")

@@ -151,6 +151,7 @@ flowchart LR
 - **Eval runner:** `evals/run.py` runs each case on a fresh agent with an empty `var/`, scores it
   from the run's trace (expected tools, forbidden tools, approval requested, ticket fields, answer
   strings, no error) and writes `evals/results/<model>-<date>.json` plus a summary table.
+  Pass rates vary from run to run on the local model: see `docs/EVAL-NOTES.md` before comparing them.
 - **Planned (B2, see `docs/PLAN.md`):** cost per run for the local model vs an API model. Dashed lines above are planned components.
 
 ## Design choices
