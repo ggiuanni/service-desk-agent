@@ -137,7 +137,8 @@ flowchart LR
     dataset[("evals/dataset.jsonl<br/>21 cases")] --> runner["evals/run.py"]
     runner --> agent["agent"]
     agent --> traces[("traces/*.jsonl<br/>tracing.py")]
-    traces -.-> cost["cost per run<br/>evals/pricing.json (planned, B2)"]
+    traces --> runner
+    pricing[("evals/pricing.json")] --> runner
     runner --> results[("evals/results/<model>-<date>.json")]
 ```
 
@@ -152,7 +153,10 @@ flowchart LR
   from the run's trace (expected tools, forbidden tools, approval requested, ticket fields, answer
   strings, no error) and writes `evals/results/<model>-<date>.json` plus a summary table.
   Pass rates vary from run to run on the local model: see `docs/EVAL-NOTES.md` before comparing them.
-- **Planned (B2, see `docs/PLAN.md`):** cost per run for the local model vs an API model. Dashed lines above are planned components.
+- **Cost per run:** the runner prices each run from its trace tokens and `evals/pricing.json`
+  (per-1M-token prices, wildcard keys such as `ollama:*`). Local models cost 0 in API fees plus an
+  electricity estimate (assumed watts x latency x price per kWh). `--repeat N` runs every case N
+  times and reports mean and min/max pass rate, because single runs are noisy.
 
 ## Design choices
 

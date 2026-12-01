@@ -1,0 +1,23 @@
+{
+  "currency": "USD",
+  "prices_as_of": "2026-11-03",
+  "source": "Anthropic list prices per 1M tokens (platform.claude.com pricing). Check before publishing numbers.",
+  "notes": [
+    "Keys are model strings as passed to --model; '*' wildcards are allowed. First exact match wins, then the first matching pattern.",
+    "Local models have no API cost. electricity_* is a rough estimate: power_watts x run latency x price_per_kwh. Both values are assumptions: edit them for your machine and tariff.",
+    "Prompt-cache discounts are not modelled: input tokens are priced at the full rate.",
+    "Claude Haiku 5.5 price applies to prompts up to 100K tokens; this agent's prompts are far below that."
+  ],
+  "models": {
+    "ollama:*": {
+      "local": true,
+      "input_per_mtok": 0.0,
+      "output_per_mtok": 0.0,
+      "power_watts": 250,
+      "price_per_kwh": 0.30
+    },
+    "anthropic:claude-opus-5-5": {"input_per_mtok": 4.0, "output_per_mtok": 20.0},
+    "anthropic:claude-sonnet-5-5": {"input_per_mtok": 2.0, "output_per_mtok": 10.0},
+    "anthropic:claude-haiku-5-5": {"input_per_mtok": 0.1, "output_per_mtok": 0.5}
+  }
+}

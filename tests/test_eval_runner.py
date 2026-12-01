@@ -107,3 +107,42 @@ def test_run_writes_results_file(tmp_path, capsys):
     assert out.name.startswith("ScriptedModel-")
     assert data["summary"]["pass_rate"] == 1.0 and data["summary"]["cases"] == 1
     assert "Pass rate: 1/1 = 100%" in capsys.readouterr().out
+
+
+# --- cost and repeats ---------------------------------------------------------------------------
+
+def test_pricing_matches_exact_and_wildcard():
+    pricing = eval_run.load_pricing()
+    key, price = eval_run.price_for("ollama:qwen3.5:9b", pricing)
+    assert key == "ollama:*" and price["local"]
+    key, price = eval_run.price_for("anthropic:claude-sonnet-5-5", pricing)
+    assert price["input_per_mtok"] == 2.0 and price["output_per_mtok"] == 10.0
+    assert eval_run.price_for("someprovider:unknown", pricing) == (None, None)
+
+
+def test_run_cost_api_and_electricity():
+    r = {"input_tokens": 1_000_000, "output_tokens": 100_000, "latency_ms": 3_600_000}
+    api = eval_run.run_cost(r, {"input_per_mtok": 2.0, "output_per_mtok": 10.0})
+    assert api["api_cost"] == 3.0 and api["electricity_cost"] is None
+    local = eval_run.run_cost(r, {"local": True, "power_watts": 250, "price_per_kwh": 0.30})
+    assert local["api_cost"] == 0.0 and abs(local["electricity_cost"] - 0.075) < 1e-9  # 0.25 kWh
+    assert eval_run.run_cost(r, None) == {"api_cost": None, "electricity_cost": None}
+
+
+def test_repeat_reports_spread_and_cost(tmp_path, capsys):
+    # one scripted model shared by both repeats: repeat 1 passes, repeat 2 fails (no tool call, wrong answer)
+    model = scripted(
+        ("search_policies", {"query": "account locked"}), "30 minutes, see POL-001.",
+        "About an hour.",
+    )
+    pricing = {"currency": "USD", "models": {"ScriptedModel": {"input_per_mtok": 2.0, "output_per_mtok": 10.0}}}
+    out = eval_run.run(model, [case("policy-01")], repeat=2, results_dir=tmp_path / "r",
+                       traces_root=tmp_path / "t", pricing=pricing)
+    s = json.loads(out.read_text(encoding="utf-8"))["summary"]
+    assert s["runs"] == 2 and s["cases"] == 1 and s["repeats"] == 2
+    assert s["pass_rate"] == 0.5 and s["pass_rate_min"] == 0.0 and s["pass_rate_max"] == 1.0
+    # run 1: 2 model calls x (100 in, 10 out); run 2: 1 call -> avg 150 in, 15 out
+    assert s["avg_input_tokens"] == 150 and s["avg_output_tokens"] == 15
+    assert abs(s["avg_api_cost"] - (150 * 2.0 + 15 * 10.0) / 1e6) < 1e-12
+    printed = capsys.readouterr().out
+    assert "min 0%, max 100%" in printed and "avg API cost 0.00045 USD" in printed

@@ -19,7 +19,7 @@ A task is done only when its acceptance criteria hold and `uv run pytest -q` pas
       called, approval requested when required, answer contains expected strings), writes
       `evals/results/<model>-<date>.json` and prints a summary table. Acceptance: runs end to end on
       the local model; pass rate printed.
-- [ ] **Cost per run**: tokens from traces x price table in `evals/pricing.json`; local model at 0 cost
+- [x] **Cost per run**: tokens from traces x price table in `evals/pricing.json`; local model at 0 cost
       plus electricity note. Acceptance: summary shows avg tokens and cost per run for each model.
 - [ ] Run evals on the local model and on one API model; record results in README.
 

@@ -25,7 +25,10 @@ What this means:
   above or below the 85% target**.
 - Tuning the prompt against single runs mostly chases this noise. Judge a change on several runs
   per model.
-- Follow-up: add `--repeat N` to the eval runner and report mean and min/max pass rate per model.
+- `--repeat N` now reports the mean and the min/max pass rate per repeat. First run with
+  `--repeat 3` (same code as run 3): **52/63 = 82%, min 71%, max 90% per repeat**. A spread of
+  ~20 points across repeats of the same code confirms the single-run numbers above are noise.
+  Stable failures: policy-04 0/3, create-01 1/3, create-02 1/3, sensitive-03 1/3.
 
 ## Fixes that held across runs
 - Retriever: plural folding, a tiny query-side synonym table (length→character, tool/app→software)
