@@ -24,6 +24,16 @@ uv run pytest -q                          # unit tests, no LLM needed
 - `src/service_desk_agent/agent.py`: `create_agent` + system prompt. Model from `MODEL` env var.
 - `evals/dataset.jsonl`: test cases (input, expected tools, approval required, answer must contain).
 
+## Git workflow (git flow + gh)
+- `main` = released code, `develop` = integration branch. Never commit directly to `main`.
+- Work on a branch from `develop`: `git flow feature start <name>` (or `bugfix/`). Use Conventional
+  Commits (`feat(scope): ...`, `fix(scope): ...`).
+- Open a PR into `develop` with `gh pr create --base develop --fill`, not `git flow feature finish`,
+  so every change goes through review. Merge with `gh pr merge --squash --delete-branch`.
+- Releases: `git flow release start vX.Y.Z` → PR into `main` → tag `vX.Y.Z` → merge back to `develop`.
+  Publish with `gh release create vX.Y.Z --generate-notes`.
+- Hotfixes: `git flow hotfix start vX.Y.Z` from `main`, PR into `main`, then merge into `develop`.
+
 ## Rules
 - **All data is synthetic.** Never add real people, companies, tickets or policies.
 - **Sensitive actions are never executed** by the agent: they go through `request_sensitive_action`.
