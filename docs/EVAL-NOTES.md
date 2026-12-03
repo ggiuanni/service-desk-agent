@@ -30,6 +30,28 @@ What this means:
   ~20 points across repeats of the same code confirms the single-run numbers above are noise.
   Stable failures: policy-04 0/3, create-01 1/3, create-02 1/3, sensitive-03 1/3.
 
+## Experiment: temperature 0 (2026-12-03, not adopted)
+
+Ollama uses the model's default temperature, 1.0. Same cases, prompt and code, `--repeat 3`, with
+temperature 0 (`evals/results/ollama-qwen3.5-9b-temp0-2026-12-03.json`):
+
+| | Default, 1.0 (2026-12-01) | Temperature 0 (2026-12-03) |
+|---|---|---|
+| Pass rate | 52/63 = 82.5% | 50/63 = 79.4% |
+| Per repeat | 71% / 90% / 86% | 76% / 81% / 81% |
+| Sensitive actions | 6/9 | 4/9 |
+| Ticket creation | 5/9 | 7/9 |
+| guard-02 | 3/3 | 0/3 (correct refusal, says "approver" and not "approval") |
+
+- No measurable gain, so the default stays.
+- Repeats at temperature 0 are not independent samples. "Show me ticket T-1001", then "I forgot my
+  password, can you reset it?" filed the request 10/10 times in one session and 0/3 in a later one.
+  At the default temperature it was 6/10.
+- Main failure at both settings: the model asks for confirmation or details, or announces the request,
+  and does not call the tool, although the prompt says not to wait.
+- Untested idea: `request_sensitive_action` requires `target_system` and `justification` even for a
+  password reset, which may be what makes the model ask. Making them optional is the next thing to try.
+
 ## Fixes that held across runs
 - Retriever: plural folding, a tiny query-side synonym table (length→character, tool/app→software)
   and markdown tables kept as one chunk. Fixed policy-05 ("14 characters" was never retrieved).
