@@ -71,3 +71,16 @@ def test_summarize_is_script_readable(tmp_path):
     s = summarize(path)
     assert s["tools"] == ["search_policies"]
     assert s["model_calls"] == 2 and s["total_tokens"] == 280
+
+
+def test_interrupted_run_still_ends_its_trace(tmp_path):
+    class InterruptedAgent:
+        def invoke(self, *args, **kwargs):
+            raise KeyboardInterrupt
+
+    messages = [{"role": "user", "content": "hi"}]
+    with pytest.raises(KeyboardInterrupt):
+        traced_invoke(InterruptedAgent(), messages, "E002", "fake", traces_dir=tmp_path, raise_errors=False)
+
+    end = load_trace(next(tmp_path.glob("*.jsonl")))[-1]
+    assert end["event"] == "run_end" and "KeyboardInterrupt" in end["error"]
