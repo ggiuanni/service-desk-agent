@@ -30,8 +30,8 @@ A task is done only when its acceptance criteria hold and `uv run pytest -q` pas
       Mocked runs are never recorded as results.
 
 ## B3 · Story
-- [ ] Architecture diagram (Mermaid) in README
-- [ ] README: problem, architecture, choices and rejected alternatives, how to run, results table
+- [x] Architecture diagram (Mermaid) in README
+- [x] README: problem, architecture, choices and rejected alternatives, how to run, results table
 - [ ] Demo: 1–2 minute GIF or video (password reset -> approval; ticket of a colleague -> denied)
-- [ ] LinkedIn post draft in `docs/linkedin-post.md`
 - [ ] `/case-checklist` all green
+- [ ] Repo made public after `/case-checklist` and `/pre-publish-check`

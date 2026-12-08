@@ -141,9 +141,9 @@ def traced_invoke(
     tracer.start(last.get("content", "") if isinstance(last, dict) else getattr(last, "content", ""))
     try:
         result = agent.invoke({"messages": messages}, config={"callbacks": [tracer]})
-    except Exception as exc:
+    except BaseException as exc:  # includes Ctrl+C: an interrupted run must still end its trace
         tracer.end(error=repr(exc))
-        if raise_errors:
+        if raise_errors or not isinstance(exc, Exception):
             raise
         return None, tracer.path
     tracer.end(answer=result["messages"][-1].content)
