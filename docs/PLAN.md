@@ -34,3 +34,4 @@ A task is done only when its acceptance criteria hold and `uv run pytest -q` pas
 - [x] README: problem, architecture, choices and rejected alternatives, how to run, results table
 - [ ] Demo: 1–2 minute GIF or video (password reset -> approval; ticket of a colleague -> denied)
 - [ ] `/case-checklist` all green
+- [ ] Repo made public after `/case-checklist` and `/pre-publish-check`
