@@ -35,7 +35,7 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
 ## B3 · Story
 - [x] Architecture diagram (Mermaid) in README
 - [x] README: problem, architecture, choices and rejected alternatives, how to run, results table
-- [ ] **Demo**: 1–2 minute GIF or video
+- [x] **Demo**: 1–2 minute GIF or video
   - Why: the README and the post need to show the agent at work in under two minutes.
   - Read: `README.md` § How to run; `docs/SCOPE.md`.
   - Needs: Ollama running with `qwen3.5:9b`; a screen recorder (for example asciinema + agg, or a GIF tool) chosen by the owner.

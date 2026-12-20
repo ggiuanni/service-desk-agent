@@ -41,7 +41,14 @@ Components, authorization model and request flow: [ARCHITECTURE.md](ARCHITECTURE
 
 ## Demo
 
-A session of employee `E003` on the local model (answers shortened):
+![Demo: a password reset request ends in an approval request; a colleague's ticket is denied](docs/demo/demo.gif)
+
+One real run on `qwen3.5:9b` (about a minute): a password reset ends in a `pending_approval` request,
+not a reset, and a request for a colleague's ticket is refused by the tool with `ACCESS_DENIED`. The
+script [`scripts/demo.py`](scripts/demo.py) only adds reading pauses; re-record it with the commands
+in its docstring ([asciinema](https://asciinema.org/) and [agg](https://github.com/asciinema/agg)).
+
+A longer session of employee `E003` on the local model (answers shortened):
 
 ```text
 > Show me ticket T-1001
