@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · B4 Results and chart · 0.5 h
+- Done: `scripts/results_report.py` (stdlib) builds the results table and `docs/results/pass-rate-vs-cost.svg` from the results files; README and `docs/MEASUREMENT.md` § Results filled, with failures read one by one.
+- State: B4 Results complete. qwen 74.6% (2/9 approvals skipped), Haiku 93.7%, Sonnet 95.2%, 0 skipped; numbers not adjusted.
+- Next: B4 Threats to validity. Load `docs/MEASUREMENT.md` and `docs/EVAL-NOTES.md`.
+- Watch out: all 7 API failures are wording checks (6 of 7 correct on reading); qwen fell from 82.5% (12-01) to 74.6%, cause not measured: both belong in Threats to validity.
+  Dollar signs in Markdown tables are escaped (`\$`) so GitHub does not render math.
+
 ## 2026-12-20 · B4 Runs on three models · 1 h
 - Done: `openrouter` provider pinned to Anthropic, fallbacks off; runner reports latency p50/p95 and approval skipped; OpenRouter prices dated 2026-12-20; 21 × 3 runs on qwen, Haiku 5.5, Sonnet 5.5 at `0e8a5f8`.
 - State: B4 Runs complete. Pass rate qwen 75%, Haiku 94%, Sonnet 95%; Run log row in `docs/MEASUREMENT.md`.

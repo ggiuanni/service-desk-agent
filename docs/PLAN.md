@@ -61,7 +61,7 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
     commit. Dataset and prompts do not change during the runs. State in `docs/MEASUREMENT.md` that API calls
     go through OpenRouter, which adds a hop to latency.
   - Acceptance: one results file per model in `evals/results/`; prices dated in `evals/pricing.json`.
-- [ ] **Results and chart**
+- [x] **Results and chart**
   - Read: the three results files.
   - Do: results table and one chart (pass rate against cost per request) in the README and in `docs/MEASUREMENT.md`.
   - Acceptance: every number traces to a results file.
