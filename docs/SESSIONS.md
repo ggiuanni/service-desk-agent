@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · B3 demo · 0.5 h
+- Done: 65 s GIF `docs/demo/demo.gif` (asciinema + agg) from `scripts/demo.py`, linked in the README Demo section.
+- State: B3 complete. The demo shows real qwen3.5:9b output; the script only adds reading pauses.
+- Next: B4 Protocol. Load `docs/MEASUREMENT.md`, `evals/run.py --help`, `evals/pricing.json`.
+- Watch out: qwen sometimes returns an empty final answer (all in thinking) and asks a clarifying
+  question on vague reset requests; the demo prompt names the work account. `agg` lives in `~/.local/bin`.
+
 ## 2026-12-20 · B4 planning: API access through OpenRouter · 0.5 h
 - Done: B4 "Runs on three models" now uses OpenRouter instead of the direct Anthropic API (#5). Plan only, no code.
 - State: no task completed. `agent.py`, `evals/pricing.json` and `.env.example` do not know OpenRouter yet.
