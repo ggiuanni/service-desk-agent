@@ -7,7 +7,26 @@ human approval for sensitive actions, evaluations, tracing and cost per run.
 ## Source of truth
 - What the agent does and does not do: `docs/SCOPE.md`
 - What to do next, with acceptance criteria: `docs/PLAN.md` (first unchecked task = next task)
-- Run `/next-task` to pick up work, `/case-checklist` before calling the case done.
+- The public measurement (question, protocol, results): `docs/MEASUREMENT.md`
+- Where the last session stopped: latest entry in `docs/SESSIONS.md`
+
+## How a session works
+One session = one 2-hour block = one task = one PR.
+1. **Start**: `/next-task` reads the latest entry in `docs/SESSIONS.md` and the next task with its
+   context (Why, Read, Needs). Load only the files the task lists.
+2. **Work**: a branch from `develop`, small steps, tests after each step. Stop at about 1 h 45.
+3. **End**: `/end-session` ticks the plan, proposes the commit and PR, and writes the handoff in
+   `docs/SESSIONS.md`. `/clear` before the next task.
+
+## Skills
+| Skill | When |
+|---|---|
+| `/next-task` | at the start of every session |
+| `/end-session` | at the end of every session |
+| `/run-evals` | to run the eval suite on one model |
+| `/run-measurement` | when the plan reaches the measurement (B4), or to re-run it |
+| `/done-check` | before calling the project done |
+| `/pre-publish-check` | before every push that makes something public (repo, release, post) |
 
 ## Commands
 ```bash

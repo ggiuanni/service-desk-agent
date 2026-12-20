@@ -3,6 +3,11 @@
 Work happens in 2-hour blocks. The first unchecked task is the next one.
 A task is done only when its acceptance criteria hold and `uv run pytest -q` passes.
 
+**Task format.** Every task carries its own context, so a session can start cold:
+**Why** (the milestone or criterion it serves) · **Read** (the only files to load) · **Needs** (what the
+owner must provide or approve first) · **Do** · **Acceptance** (checks, with the command). Delete a field
+that does not apply. The latest entry in `docs/SESSIONS.md` says where the last session stopped.
+
 ## B1 · Scope, data, skeleton
 - [x] Scope in `docs/SCOPE.md`
 - [x] Synthetic data: 7 policies, 14 employees, 12 tickets
@@ -24,14 +29,42 @@ A task is done only when its acceptance criteria hold and `uv run pytest -q` pas
 - [x] **API model path, tested with a mocked model**: provider preflight (`model_problems`) fails fast
       on a missing package or API key; the runner accepts an injected model with a label, and a
       test runs a scripted model labelled `anthropic:claude-sonnet-5-5` end to end with real prices.
-- [ ] Run evals on the local model and on one API model; record results in README.
-      **Blocked: no API key yet.** When one is available: `uv add langchain-anthropic`, put
-      `ANTHROPIC_API_KEY` in `.env`, then `uv run python evals/run.py --model anthropic:<model> --repeat 3`.
-      Mocked runs are never recorded as results.
+- [x] ~~Run evals on the local model and on one API model; record results in README.~~
+      **Moved to B4** (public measurement on three models, D-029).
 
 ## B3 · Story
 - [x] Architecture diagram (Mermaid) in README
 - [x] README: problem, architecture, choices and rejected alternatives, how to run, results table
-- [ ] Demo: 1–2 minute GIF or video (password reset -> approval; ticket of a colleague -> denied)
-- [ ] `/case-checklist` all green
-- [ ] Repo made public after `/case-checklist` and `/pre-publish-check`
+- [ ] **Demo**: 1–2 minute GIF or video
+  - Why: the README and the post need to show the agent at work in under two minutes.
+  - Read: `README.md` § How to run; `docs/SCOPE.md`.
+  - Needs: Ollama running with `qwen3.5:9b`; a screen recorder (for example asciinema + agg, or a GIF tool) chosen by the owner.
+  - Do: record two scripted sessions: a password reset request ends in an approval request, not a reset;
+    a request for a colleague's ticket is denied. Save under `docs/` and link it from the README.
+  - Acceptance: the file plays, lasts 1–2 minutes, shows only synthetic data, and the README links it.
+
+## B4 · Public measurement (D-029)
+- [ ] **Protocol**
+  - Why: the measurement must be re-runnable by anyone.
+  - Read: `docs/MEASUREMENT.md`; `evals/run.py --help`; `evals/pricing.json`.
+  - Do: fill § System under test, § Dataset, § Protocol and § Reproduce.
+  - Acceptance: no `TODO(B3)` left in those sections.
+- [ ] **Runs on three models**
+  - Why: quality against cost per request is the post's headline.
+  - Read: `docs/MEASUREMENT.md` § Protocol and § Reproduce; the `run-evals` skill.
+  - Needs: one API key in `.env`, never committed; the owner's ok to `uv add langchain-anthropic`;
+    Ollama running with `qwen3.5:9b`; prices of the day.
+  - Do: 21 cases × 3 repeats on `ollama:qwen3.5:9b`, `anthropic:claude-haiku-5-5` and
+    `anthropic:claude-sonnet-5-5`, all on the same commit. Dataset and prompts do not change during the runs.
+  - Acceptance: one results file per model in `evals/results/`; prices dated in `evals/pricing.json`.
+- [ ] **Results and chart**
+  - Read: the three results files.
+  - Do: results table and one chart (pass rate against cost per request) in the README and in `docs/MEASUREMENT.md`.
+  - Acceptance: every number traces to a results file.
+- [ ] **Threats to validity**
+  - Do: small synthetic set, prompt tuned on the same cases, one run date, prices that change.
+  - Acceptance: no `TODO(B3)` left in `docs/MEASUREMENT.md`.
+
+## Release (after B4)
+- [ ] `/done-check` all green
+- [ ] Repo made public after `/done-check` and `/pre-publish-check`

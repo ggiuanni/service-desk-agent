@@ -1,0 +1,19 @@
+# Sessions
+
+Dev log, newest entry first. `/end-session` adds an entry at the end of every work session;
+`/next-task` reads the latest one at the start of the next. Facts about this repo only: no employer
+information, no secrets, no personal notes.
+
+<!-- Entry format, under 8 lines:
+## YYYY-MM-DD · <block and task> · <hours> h
+- Done: what changed, with the PR.
+- State: where things stand, including anything half done.
+- Next: the next task, and what to load for it.
+- Watch out: surprises, open questions, what the owner must provide before the next session.
+-->
+
+## 2026-12-20 · setup after D-029 and D-030 · 0.5 h
+- Done: aligned with the project template: MEASUREMENT.md, session log, end-session, done-check, CI.
+- State: B1 and B2 done except the API-model runs, now in B4; README story merged; 82.5% on qwen3.5:9b.
+- Next: B3 demo, then B4. Load the B3 and B4 tasks in docs/PLAN.md and docs/MEASUREMENT.md.
+- Watch out: B4 needs an API key in .env and the ok to add langchain-anthropic.
