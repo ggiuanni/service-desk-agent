@@ -48,7 +48,7 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
   - Why: the measurement must be re-runnable by anyone.
   - Read: `docs/MEASUREMENT.md`; `evals/run.py --help`; `evals/pricing.json`.
   - Do: fill § System under test, § Dataset, § Protocol and § Reproduce.
-  - Acceptance: no `TODO(B3)` left in those sections.
+  - Acceptance: no B3 placeholder left in those sections.
 - [x] **Runs on three models**
   - Why: quality against cost per request is the post's headline.
   - Read: `docs/MEASUREMENT.md` § Protocol and § Reproduce; the `run-evals` skill.
@@ -67,7 +67,7 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
   - Acceptance: every number traces to a results file.
 - [x] **Threats to validity**
   - Do: small synthetic set, prompt tuned on the same cases, one run date, prices that change.
-  - Acceptance: no `TODO(B3)` left in `docs/MEASUREMENT.md`.
+  - Acceptance: no B3 placeholder left in `docs/MEASUREMENT.md`.
 
 ## Release (after B4)
 - [ ] `/done-check` all green
