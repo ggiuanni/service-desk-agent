@@ -52,10 +52,13 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
 - [ ] **Runs on three models**
   - Why: quality against cost per request is the post's headline.
   - Read: `docs/MEASUREMENT.md` § Protocol and § Reproduce; the `run-evals` skill.
-  - Needs: one API key in `.env`, never committed; the owner's ok to `uv add langchain-anthropic`;
+  - Needs: `OPENROUTER_API_KEY` in `.env`, never committed; the owner's ok to `uv add langchain-openrouter`;
     Ollama running with `qwen3.5:9b`; prices of the day.
-  - Do: 21 cases × 3 repeats on `ollama:qwen3.5:9b`, `anthropic:claude-haiku-5-5` and
-    `anthropic:claude-sonnet-5-5`, all on the same commit. Dataset and prompts do not change during the runs.
+  - Do: first add the `openrouter` provider to `agent.py` (with a test) and its prices to `evals/pricing.json`,
+    with routing pinned to Anthropic and fallbacks off. Then 21 cases × 3 repeats on `ollama:qwen3.5:9b`,
+    `openrouter:anthropic/claude-haiku-5.5` and `openrouter:anthropic/claude-sonnet-5.5`, all on the same
+    commit. Dataset and prompts do not change during the runs. State in `docs/MEASUREMENT.md` that API calls
+    go through OpenRouter, which adds a hop to latency.
   - Acceptance: one results file per model in `evals/results/`; prices dated in `evals/pricing.json`.
 - [ ] **Results and chart**
   - Read: the three results files.
