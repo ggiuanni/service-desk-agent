@@ -65,7 +65,7 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
   - Read: the three results files.
   - Do: results table and one chart (pass rate against cost per request) in the README and in `docs/MEASUREMENT.md`.
   - Acceptance: every number traces to a results file.
-- [ ] **Threats to validity**
+- [x] **Threats to validity**
   - Do: small synthetic set, prompt tuned on the same cases, one run date, prices that change.
   - Acceptance: no `TODO(B3)` left in `docs/MEASUREMENT.md`.
 
