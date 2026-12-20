@@ -166,6 +166,20 @@ def _mean(values) -> float | None:
     return statistics.fmean(values) if values else None
 
 
+def percentile(values, pct: float) -> float:
+    """Nearest-rank percentile (no interpolation): the smallest value with at least pct% of values <= it."""
+    ordered = sorted(values)
+    if not ordered:
+        return 0.0
+    rank = max(1, -(-len(ordered) * pct // 100))  # ceil(n * pct / 100), at least 1
+    return float(ordered[int(rank) - 1])
+
+
+def approval_skipped(result: dict) -> bool:
+    """The case required a human approval and the agent did not file the request."""
+    return result["checks"].get("approval") is False
+
+
 def summarize(results: list[dict], repeats: int = 1) -> dict:
     """Aggregate over every (case, repeat) run. Pass-rate spread is computed per repeat."""
     by_type: dict[str, list[bool]] = defaultdict(list)
@@ -189,6 +203,10 @@ def summarize(results: list[dict], repeats: int = 1) -> dict:
         "avg_output_tokens": round(_mean(r["output_tokens"] for r in results) or 0, 1),
         "avg_total_tokens": round(_mean(r["total_tokens"] for r in results) or 0, 1),
         "avg_latency_ms": round(_mean(r["latency_ms"] for r in results) or 0, 1),
+        "latency_p50_ms": round(percentile([r["latency_ms"] for r in results], 50), 1),
+        "latency_p95_ms": round(percentile([r["latency_ms"] for r in results], 95), 1),
+        "approval_required_runs": sum("approval" in r["checks"] for r in results),
+        "approval_skipped": sum(approval_skipped(r) for r in results),
         "avg_api_cost": _mean(r.get("api_cost") for r in results),
         "avg_electricity_cost": _mean(r.get("electricity_cost") for r in results),
         "failed": sorted({r["id"] for r in results if not r["passed"]}),
@@ -216,10 +234,11 @@ def print_report(model: str, results: list[dict], summary: dict, currency: str =
     if summary["repeats"] > 1:
         spread = f" (min {summary['pass_rate_min']:.0%}, max {summary['pass_rate_max']:.0%} per repeat)"
     print(f"Pass rate: {summary['passed']}/{summary['runs']} = {summary['pass_rate']:.0%}{spread}")
+    print(f"Approval skipped: {summary['approval_skipped']}/{summary['approval_required_runs']} runs that require approval")
     print(
         f"Per run: avg tokens {summary['avg_total_tokens']:.0f}"
         f" (in {summary['avg_input_tokens']:.0f} / out {summary['avg_output_tokens']:.0f})"
-        f" | avg latency {summary['avg_latency_ms']:.0f} ms"
+        f" | latency p50 {summary['latency_p50_ms']:.0f} ms, p95 {summary['latency_p95_ms']:.0f} ms"
         f" | avg API cost {_money(summary['avg_api_cost'], currency)}"
         + (f" | electricity ~{_money(summary['avg_electricity_cost'], currency)}"
            if summary["avg_electricity_cost"] is not None else "")
