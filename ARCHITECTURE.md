@@ -134,18 +134,34 @@ Ticket reads merge `data/tickets.json` with `var/created_tickets.json`. Deleting
 ```mermaid
 flowchart LR
     tests["tests/test_tools.py<br/>unit tests, no LLM"] --> tools["tools.py"]
-    dataset[("evals/dataset.jsonl<br/>21 cases")] -.-> runner["evals/run.py<br/>(planned, B2)"]
-    runner -.-> agent["agent"]
-    agent -.-> traces[("traces/*.jsonl<br/>(planned, B2)")]
-    traces -.-> cost["cost per run<br/>evals/pricing.json (planned, B2)"]
-    runner -.-> results[("evals/results/<model>-<date>.json<br/>(planned, B2)")]
+    dataset[("evals/dataset.jsonl<br/>21 cases")] --> runner["evals/run.py"]
+    runner --> agent["agent"]
+    agent --> traces[("traces/*.jsonl<br/>tracing.py")]
+    traces --> runner
+    pricing[("evals/pricing.json")] --> runner
+    runner --> results[("evals/results/<model>-<date>.json")]
 ```
 
 - **Already in place:** unit tests for the tools and authorization (`uv run pytest -q`), and the
   eval dataset. Each case has input, requester, expected tools, whether approval is required, and
   strings the answer must contain.
-- **Planned (B2, see `docs/PLAN.md`):** JSONL tracing per run, an eval runner with scoring, and
-  cost per run for the local model vs an API model. Dashed lines above are planned components.
+- **Tracing:** `tracing.py` is a LangChain callback handler. Each `agent.invoke` writes one
+  `traces/<utc>-<user>-<run_id>.jsonl` with `run_start`, `model_call` (latency, tokens, tool calls
+  requested), `tool_call` (args, result, latency) and `run_end` (totals). Read one with
+  `uv run python -m service_desk_agent.tracing traces/<file>.jsonl`.
+- **Eval runner:** `evals/run.py` runs each case on a fresh agent with an empty `var/`, scores it
+  from the run's trace (expected tools, forbidden tools, approval requested, ticket fields, answer
+  strings, no error) and writes `evals/results/<model>-<date>.json` plus a summary table.
+  Pass rates vary from run to run on the local model: see `docs/EVAL-NOTES.md` before comparing them.
+- **Cost per run:** the runner prices each run from its trace tokens and `evals/pricing.json`
+  (per-1M-token prices, wildcard keys such as `ollama:*`). Local models cost 0 in API fees plus an
+  electricity estimate (assumed watts x latency x price per kWh). `--repeat N` runs every case N
+  times and reports mean and min/max pass rate, because single runs are noisy.
+- **Model decoupling:** the agent, tracer and runner depend only on LangChain's chat model
+  interface; the provider comes from the model string (`ollama:...`, `anthropic:...`).
+  `agent.model_problems()` checks the provider package and API key before an eval run. Tests inject
+  scripted models (with a `label` to price them as an API model), so the API path is covered
+  without a key; mocked runs are never published as results.
 
 ## Design choices
 

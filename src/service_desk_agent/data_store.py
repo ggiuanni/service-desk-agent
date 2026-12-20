@@ -54,8 +54,26 @@ _WORD = re.compile(r"[a-z0-9\-]+")
 _STOP = {"the", "a", "an", "is", "are", "to", "of", "and", "or", "in", "on", "for", "my", "i", "it", "do", "can", "how", "what", "be", "with", "me", "you"}
 
 
+# Query-side synonyms for words users say that policies phrase differently. Keep it tiny.
+_SYNONYMS = {"length": {"character"}, "tool": {"software"}, "app": {"software"}}
+
+
+def _stem(word: str) -> str:
+    """Crude plural folding so "password" matches "passwords" and "policy" matches "policies"."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
 def _tokens(text: str) -> set[str]:
-    return {t for t in _WORD.findall(text.lower()) if t not in _STOP and len(t) > 1}
+    return {_stem(t) for t in _WORD.findall(text.lower()) if t not in _STOP and len(t) > 1}
+
+
+def _query_tokens(text: str) -> set[str]:
+    tokens = _tokens(text)
+    return tokens.union(*(_SYNONYMS.get(t, set()) for t in tokens))
 
 
 def policy_chunks() -> list[dict]:
@@ -63,14 +81,23 @@ def policy_chunks() -> list[dict]:
     for path in sorted((DATA / "policies").glob("*.md")):
         lines = path.read_text(encoding="utf-8").splitlines()
         title = lines[0].lstrip("# ").strip()
-        for line in lines[1:]:
-            if line.strip():
-                chunks.append({"policy": title, "text": line.strip().lstrip("- ")})
+        table: list[str] = []  # a markdown table is one chunk, so its rows are retrieved together
+        for line in lines[1:] + [""]:
+            line = line.strip()
+            if line.startswith("|"):
+                if not set(line) <= set("|-: "):  # skip the |---| separator row
+                    table.append(line)
+                continue
+            if table:
+                chunks.append({"policy": title, "text": "\n".join(table)})
+                table = []
+            if line:
+                chunks.append({"policy": title, "text": line.lstrip("- ")})
     return chunks
 
 
 def search_policies(query: str, k: int = 4) -> list[dict]:
-    q = _tokens(query)
+    q = _query_tokens(query)
     scored = []
     for chunk in policy_chunks():
         overlap = len(q & _tokens(chunk["policy"] + " " + chunk["text"]))
