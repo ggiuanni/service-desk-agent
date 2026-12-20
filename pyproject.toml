@@ -1,6 +1,6 @@
 [project]
 name = "service-desk-agent"
-version = "0.1.0"
+version = "1.0.0"
 description = "An IT service desk agent built with LangChain, designed with production concerns in mind: evaluations, tracing, cost per run and human approval for sensitive actions."
 readme = "README.md"
 license = "MIT"
