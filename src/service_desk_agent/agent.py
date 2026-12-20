@@ -41,7 +41,25 @@ def resolve_model(model: str | None = None) -> str:
 PROVIDERS = {
     "ollama": ("langchain_ollama", "langchain-ollama", None),
     "anthropic": ("langchain_anthropic", "langchain-anthropic", "ANTHROPIC_API_KEY"),
+    "openrouter": ("langchain_openrouter", "langchain-openrouter", "OPENROUTER_API_KEY"),
 }
+
+# OpenRouter routing for the public measurement: serve the model from Anthropic only, never fall back to
+# another upstream provider, so a result always names the provider that produced it.
+OPENROUTER_ROUTING = {"order": ["Anthropic"], "allow_fallbacks": False}
+
+
+def chat_model(model: str):
+    """Turn a provider string into what create_agent accepts.
+
+    Most providers stay a string (create_agent resolves it). OpenRouter becomes a ChatOpenRouter instance
+    because its provider routing has to be pinned explicitly."""
+    provider, _, name = model.partition(":")
+    if provider == "openrouter":
+        from langchain_openrouter import ChatOpenRouter
+
+        return ChatOpenRouter(model=name, openrouter_provider=OPENROUTER_ROUTING)
+    return model
 
 
 def model_problems(model: str) -> list[str]:
@@ -64,5 +82,5 @@ def model_problems(model: str) -> list[str]:
 def build_agent(user_id: str, model=None):
     """`model` is a provider string ("ollama:qwen3.5:9b") or a chat model instance."""
     if model is None or isinstance(model, str):
-        model = resolve_model(model)
+        model = chat_model(resolve_model(model))
     return create_agent(model=model, tools=build_tools(user_id), system_prompt=SYSTEM_PROMPT)

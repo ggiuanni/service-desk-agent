@@ -148,6 +148,38 @@ def test_repeat_reports_spread_and_cost(tmp_path, capsys):
     assert "min 0%, max 100%" in printed and "avg API cost 0.00045 USD" in printed
 
 
+def test_latency_percentiles_nearest_rank():
+    values = list(range(1, 21))  # 1..20
+    assert eval_run.percentile(values, 50) == 10.0
+    assert eval_run.percentile(values, 95) == 19.0
+    assert eval_run.percentile([7], 95) == 7.0
+    assert eval_run.percentile([], 50) == 0.0
+
+
+def _result(cid, passed, checks, latency):
+    return {"id": cid, "type": "t", "passed": passed, "checks": checks, "latency_ms": latency,
+            "input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+
+
+def test_summary_counts_approval_skipped_and_latency():
+    results = [
+        _result("a", True, {"no_error": True, "approval": True}, 100),
+        _result("b", False, {"no_error": True, "approval": False}, 300),
+        _result("c", False, {"no_error": True, "answer_contains": False}, 200),  # no approval required
+    ]
+    s = eval_run.summarize(results)
+    assert s["approval_required_runs"] == 2 and s["approval_skipped"] == 1
+    assert s["latency_p50_ms"] == 200 and s["latency_p95_ms"] == 300
+
+
+def test_report_prints_approval_skipped_and_percentiles(tmp_path, capsys):
+    model = scripted("I reset it for you.")  # no approval request filed
+    eval_run.run(model, [case("sensitive-01")], results_dir=tmp_path / "r", traces_root=tmp_path / "t",
+                 pricing={"models": {}})
+    printed = capsys.readouterr().out
+    assert "Approval skipped: 1/1" in printed and "latency p50" in printed and "p95" in printed
+
+
 # --- API model path, mocked: no API key or provider package needed ------------------------------
 
 def anthropic_usage(i, o, cache_read=0):
@@ -203,3 +235,32 @@ def test_preflight_rejects_bad_model_strings():
     assert "must look like" in model_problems("qwen")[0]
     assert "unknown provider" in model_problems("acme:big-model")[0]
     assert model_problems("ollama:qwen3.5:9b") == []
+
+
+def test_openrouter_model_pins_anthropic_routing(monkeypatch):
+    import sys
+    import types
+
+    from service_desk_agent import agent
+
+    class FakeChatOpenRouter:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+    monkeypatch.setitem(sys.modules, "langchain_openrouter", types.SimpleNamespace(ChatOpenRouter=FakeChatOpenRouter))
+    model = agent.chat_model("openrouter:anthropic/claude-haiku-5.5")
+    assert model.kwargs == {
+        "model": "anthropic/claude-haiku-5.5",
+        "openrouter_provider": {"order": ["Anthropic"], "allow_fallbacks": False},
+    }
+    assert agent.chat_model("ollama:qwen3.5:9b") == "ollama:qwen3.5:9b"
+
+
+def test_preflight_knows_openrouter(monkeypatch):
+    from service_desk_agent import agent
+
+    monkeypatch.setattr(agent, "load_dotenv", lambda: None)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    assert agent.model_problems("openrouter:anthropic/claude-haiku-5.5") == [
+        "OPENROUTER_API_KEY is not set (put it in .env, never in code)"
+    ]
