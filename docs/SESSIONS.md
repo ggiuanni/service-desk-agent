@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · B4 Threats to validity · 0.3 h
+- Done: `docs/MEASUREMENT.md` § Threats to validity filled (12 threats, effect and remedy each); README § Limits links it.
+- State: B4 complete; no `TODO` left in `docs/MEASUREMENT.md`. Only the Release block remains.
+- Next: Release: `/done-check`, then `/pre-publish-check`. Load `docs/PLAN.md` § Release and the two skills.
+- Watch out: Haiku and Sonnet differ by one run of 63, so the data does not rank them: keep the post's wording to that.
+  Making the repo public needs the owner's explicit ok.
+
 ## 2026-12-20 · B4 Results and chart · 0.5 h
 - Done: `scripts/results_report.py` (stdlib) builds the results table and `docs/results/pass-rate-vs-cost.svg` from the results files; README and `docs/MEASUREMENT.md` § Results filled, with failures read one by one.
 - State: B4 Results complete. qwen 74.6% (2/9 approvals skipped), Haiku 93.7%, Sonnet 95.2%, 0 skipped; numbers not adjusted.

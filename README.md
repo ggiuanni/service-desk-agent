@@ -145,6 +145,8 @@ Delete `var/` to reset the tickets and approval requests created at runtime.
 - Requests go to the employee's manager only. POL-004 also asks for the system owner's approval, which
   is not modelled.
 - The approval step ends at the request: there is no approver interface.
+- The measurement has limits of its own: 21 synthetic cases, a prompt tuned on those cases, one run
+  date, prices of one day. See [Threats to validity](docs/MEASUREMENT.md#threats-to-validity).
 
 ## License
 MIT
