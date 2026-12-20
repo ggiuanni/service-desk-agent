@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · B4 Protocol · 0.5 h
+- Done: `docs/MEASUREMENT.md` § System under test, Dataset, Protocol and Reproduce filled.
+- State: B4 Protocol complete. Reproduce lists `openrouter:` commands that work only after the next task.
+- Next: B4 Runs on three models. Load `docs/MEASUREMENT.md` § Protocol and § Reproduce, `agent.py`, the `run-evals` skill.
+- Watch out: § Metrics promises latency p50/p95 and "approval skipped"; the runner reports neither yet
+  (added to the Runs task). Needs `OPENROUTER_API_KEY`, the ok to add `langchain-openrouter`, prices of the day.
+
 ## 2026-12-20 · B3 demo · 0.5 h
 - Done: 65 s GIF `docs/demo/demo.gif` (asciinema + agg) from `scripts/demo.py`, linked in the README Demo section.
 - State: B3 complete. The demo shows real qwen3.5:9b output; the script only adds reading pauses.

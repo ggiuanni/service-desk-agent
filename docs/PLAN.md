@@ -44,7 +44,7 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
   - Acceptance: the file plays, lasts 1–2 minutes, shows only synthetic data, and the README links it.
 
 ## B4 · Public measurement (D-029)
-- [ ] **Protocol**
+- [x] **Protocol**
   - Why: the measurement must be re-runnable by anyone.
   - Read: `docs/MEASUREMENT.md`; `evals/run.py --help`; `evals/pricing.json`.
   - Do: fill § System under test, § Dataset, § Protocol and § Reproduce.
@@ -55,8 +55,9 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
   - Needs: `OPENROUTER_API_KEY` in `.env`, never committed; the owner's ok to `uv add langchain-openrouter`;
     Ollama running with `qwen3.5:9b`; prices of the day.
   - Do: first add the `openrouter` provider to `agent.py` (with a test) and its prices to `evals/pricing.json`,
-    with routing pinned to Anthropic and fallbacks off. Then 21 cases × 3 repeats on `ollama:qwen3.5:9b`,
-    `openrouter:anthropic/claude-haiku-5.5` and `openrouter:anthropic/claude-sonnet-5.5`, all on the same
+    with routing pinned to Anthropic and fallbacks off. Make the runner's summary report latency p50 and
+    p95 and the "approval skipped" count that `docs/MEASUREMENT.md` § Metrics promises (with a test).
+    Then 21 cases × 3 repeats on `ollama:qwen3.5:9b`, `openrouter:anthropic/claude-haiku-5.5` and `openrouter:anthropic/claude-sonnet-5.5`, all on the same
     commit. Dataset and prompts do not change during the runs. State in `docs/MEASUREMENT.md` that API calls
     go through OpenRouter, which adds a hop to latency.
   - Acceptance: one results file per model in `evals/results/`; prices dated in `evals/pricing.json`.
