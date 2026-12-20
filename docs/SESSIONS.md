@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · Release /done-check · 0.4 h
+- Done: `/done-check` and `/pre-publish-check` run (OK to publish); README states the success criteria, PLAN gap grep clean (#12, open).
+- State: Release "/done-check all green" not ticked: only item 10 is left (#12 to merge, no `v1.0.0` tag). Repo has been public since B1.
+- Next: merge #12, then `git flow release start v1.0.0` → PR into `main` → tag → back-merge → `gh release create`. Load `docs/PLAN.md` § Release.
+- Watch out: commit `e7e708c` (PR #3 web merge) is timestamped Tue 2026-12-08 15:45: merge only outside working hours, never rewrite dates.
+  Five merged `feature/b3-*`, `b4-*` branches still on the remote. `.env.example` not read (blocked): owner checks it by hand.
+
 ## 2026-12-20 · B4 Threats to validity · 0.3 h
 - Done: `docs/MEASUREMENT.md` § Threats to validity filled (12 threats, effect and remedy each); README § Limits links it.
 - State: B4 complete; no `TODO` left in `docs/MEASUREMENT.md`. Only the Release block remains.
