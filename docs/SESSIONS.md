@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · B4 Runs on three models · 1 h
+- Done: `openrouter` provider pinned to Anthropic, fallbacks off; runner reports latency p50/p95 and approval skipped; OpenRouter prices dated 2026-12-20; 21 × 3 runs on qwen, Haiku 5.5, Sonnet 5.5 at `0e8a5f8`.
+- State: B4 Runs complete. Pass rate qwen 75%, Haiku 94%, Sonnet 95%; Run log row in `docs/MEASUREMENT.md`.
+- Next: B4 Results and chart. Load the three `evals/results/*-2026-12-20.json` files and the `dataviz` skill.
+- Watch out: every API-model failure is `answer_contains` only (Sonnet `policy-03`, `ticket-04`; Haiku `guard-01/02`, `sensitive-03`): read them before writing results.
+  Traces do not record the upstream provider. Reading `.env.example` is blocked in auto mode.
+
 ## 2026-12-20 · B4 Protocol · 0.5 h
 - Done: `docs/MEASUREMENT.md` § System under test, Dataset, Protocol and Reproduce filled.
 - State: B4 Protocol complete. Reproduce lists `openrouter:` commands that work only after the next task.

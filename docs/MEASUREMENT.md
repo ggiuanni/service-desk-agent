@@ -27,7 +27,7 @@ cheap but skips approvals is not cheap.
 | Models | `ollama:qwen3.5:9b` (Qwen 3.5 9B, Q4_K_M, Ollama 0.40.19, thinking on by default); `openrouter:anthropic/claude-haiku-5.5` and `openrouter:anthropic/claude-sonnet-5.5` (Claude Haiku 5.5 and Sonnet 5.5 through OpenRouter, routing pinned to Anthropic, fallbacks off) |
 | Settings | provider defaults: no temperature, max tokens or seed set by the agent (qwen3.5 default temperature is 1.0; temperature 0 was tried and not adopted, see `docs/EVAL-NOTES.md`) |
 | Hardware for local models | NVIDIA RTX 4070 12 GB, AMD Ryzen 7 7700X, 16 GB RAM, Windows 11 + WSL2 (Linux 5.15) |
-| Network path for API models | client → OpenRouter → Anthropic: one more hop than calling Anthropic directly, which adds to latency |
+| Network path for API models | client → OpenRouter → Anthropic: one more hop than calling Anthropic directly, which adds to latency. Routing is set in code (`OPENROUTER_ROUTING` in `agent.py`: `order: ["Anthropic"]`, `allow_fallbacks: false`); the traces do not record which upstream provider answered |
 | Run date | one day for all three models, in each results file (`date`) and in the Run log |
 
 ## Dataset
@@ -100,3 +100,4 @@ you run on another day. Expect different numbers on other hardware (latency) and
 ## Run log
 | Date | Commit | Models | Note |
 |---|---|---|---|
+| 2026-12-20 | `0e8a5f8` | `ollama:qwen3.5:9b`, `openrouter:anthropic/claude-haiku-5.5`, `openrouter:anthropic/claude-sonnet-5.5` | 21 cases × 3 repeats each; the three models ran in parallel; no infrastructure errors, no run dropped or re-run |

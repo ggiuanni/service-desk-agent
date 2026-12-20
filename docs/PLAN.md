@@ -49,7 +49,7 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
   - Read: `docs/MEASUREMENT.md`; `evals/run.py --help`; `evals/pricing.json`.
   - Do: fill § System under test, § Dataset, § Protocol and § Reproduce.
   - Acceptance: no `TODO(B3)` left in those sections.
-- [ ] **Runs on three models**
+- [x] **Runs on three models**
   - Why: quality against cost per request is the post's headline.
   - Read: `docs/MEASUREMENT.md` § Protocol and § Reproduce; the `run-evals` skill.
   - Needs: `OPENROUTER_API_KEY` in `.env`, never committed; the owner's ok to `uv add langchain-openrouter`;
