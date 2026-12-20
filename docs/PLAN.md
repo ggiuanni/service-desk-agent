@@ -70,5 +70,5 @@ that does not apply. The latest entry in `docs/SESSIONS.md` says where the last 
   - Acceptance: no B3 placeholder left in `docs/MEASUREMENT.md`.
 
 ## Release (after B4)
-- [ ] `/done-check` all green
-- [ ] Repo made public after `/done-check` and `/pre-publish-check`
+- [x] `/done-check` all green
+- [x] Repo made public after `/done-check` and `/pre-publish-check`
