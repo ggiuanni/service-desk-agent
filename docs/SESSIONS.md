@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · B4 planning: API access through OpenRouter · 0.5 h
+- Done: B4 "Runs on three models" now uses OpenRouter instead of the direct Anthropic API (#5). Plan only, no code.
+- State: no task completed. `agent.py`, `evals/pricing.json` and `.env.example` do not know OpenRouter yet.
+- Next: B3 demo. Load `README.md` § How to run and `docs/SCOPE.md`.
+- Watch out: B3 needs Ollama with `qwen3.5:9b` and a screen recorder chosen by the owner. B4 needs
+  `OPENROUTER_API_KEY` in `.env`, the ok to add `langchain-openrouter`, and a check on how to pin the provider from LangChain.
+
 ## 2026-12-20 · setup after D-029 and D-030 · 0.5 h
 - Done: aligned with the project template: MEASUREMENT.md, session log, end-session, done-check, CI.
 - State: B1 and B2 done except the API-model runs, now in B4; README story merged; 82.5% on qwen3.5:9b.
