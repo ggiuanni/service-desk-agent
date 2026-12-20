@@ -12,6 +12,13 @@ information, no secrets, no personal notes.
 - Watch out: surprises, open questions, what the owner must provide before the next session.
 -->
 
+## 2026-12-20 · Release v1.0.0 · 0.3 h
+- Done: version 1.0.0; release PR into `main` (#13, merge commit), tag `v1.0.0`, back-merge into `develop` (#14), GitHub release v1.0.0.
+- State: every PLAN box ticked; `/done-check` all green (item 10 closed). Repo public since B1.
+- Next: no repo task left. LinkedIn post in `../iubris/post/service-desk-agent-linkedin.md`, then `/project-close` from `../iubris`.
+- Watch out: release PRs use `--merge`, not `--squash`, so `main` and `develop` keep one history.
+  Six merged `feature/*` branches still on the remote (optional cleanup). The post keeps the disclaimer and does not rank Haiku over Sonnet.
+
 ## 2026-12-20 · Release /done-check · 0.4 h
 - Done: `/done-check` and `/pre-publish-check` run (OK to publish); README states the success criteria, PLAN gap grep clean (#12, open).
 - State: Release "/done-check all green" not ticked: only item 10 is left (#12 to merge, no `v1.0.0` tag). Repo has been public since B1.
